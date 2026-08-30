@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -96,14 +96,21 @@ export default function FluxHouseHomePage() {
     city: '',
     note: ''
   });
+  const submitTimerRef = useRef(null);
+  const resetTimerRef = useRef(null);
+
+  useEffect(() => () => {
+    clearTimeout(submitTimerRef.current);
+    clearTimeout(resetTimerRef.current);
+  }, []);
 
   const handleSubmit = (e) => {
     e.preventDefault();
     setIsSubmitting(true);
-    setTimeout(() => {
+    submitTimerRef.current = setTimeout(() => {
       setIsSubmitting(false);
       setSubmitDone(true);
-      setTimeout(() => {
+      resetTimerRef.current = setTimeout(() => {
         setSubmitDone(false);
         setIsSubmitOpen(false);
         setFormValues({ name: '', collective: '', email: '', city: '', note: '' });

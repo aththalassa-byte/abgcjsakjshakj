@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { MIDNIGHT_FLICKER_SEATING } from './seating_data';
@@ -253,6 +253,8 @@ export default function SolsticePage() {
   const [formData, setFormData] = useState({ name: '', email: '' });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formSuccess, setFormSuccess] = useState(false);
+  const submitTimerRef = useRef(null);
+  const resetTimerRef = useRef(null);
 
   const currentEvent = EVENTS[activeIndex];
 
@@ -280,13 +282,18 @@ export default function SolsticePage() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [selectedEvent, isZoomFloorplan]);
 
+  useEffect(() => () => {
+    clearTimeout(submitTimerRef.current);
+    clearTimeout(resetTimerRef.current);
+  }, []);
+
   const handleRsvpSubmit = (e) => {
     e.preventDefault();
     setIsSubmitting(true);
-    setTimeout(() => {
+    submitTimerRef.current = setTimeout(() => {
       setIsSubmitting(false);
       setFormSuccess(true);
-      setTimeout(() => {
+      resetTimerRef.current = setTimeout(() => {
         setFormSuccess(false);
         setSelectedEvent(null);
         setFormData({ name: '', email: '' });
